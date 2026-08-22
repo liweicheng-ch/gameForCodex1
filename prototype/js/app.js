@@ -69,7 +69,31 @@
   function finishOnboard(){state.onboarded=true;state.nickname=obNickname;state.age=obAge;state.avatar=obAvatar;save();AudioEngine.uiConfirm();goHome();}
   function setVolume(v){state.volume=v;var s=document.getElementById('vol-slider');if(s)s.value=v;var l=document.getElementById('vol-label');if(l)l.textContent=Math.round(v*100)+'%';AudioEngine.setMasterVolume(v);save();}
   function toggleMute(){if(state.volume>0){state._prevVol=state.volume;setVolume(0);}else{setVolume(state._prevVol||0.6);}}
-  return{show:show,goHome:goHome,goBack:goBack,nav:nav,openAbility:openAbility,resetData:resetData,showOnboard:showOnboard,pickAvatar:pickAvatar,pickAge:pickAge,pickNickname:pickNickname,nextOnboard:nextOnboard,finishOnboard:finishOnboard,refreshHome:refreshHome,refreshLearn:refreshLearn,refreshProfile:refreshProfile,renderDailyTasks:renderDailyTasks,state:function(){return state;},addExp:addExp,setVolume:setVolume,toggleMute:toggleMute,showOverlay:showOverlay,confirmYes:confirmYes,confirmNo:confirmNo,startTimeTracking:startTimeTracking,stopTimeTracking:stopTimeTracking};
+  
+  var readingStoryData=null;
+  function startReadingGame(engine){
+    AudioEngine.bgmStop();AudioEngine.uiClick();
+    var ctx={difficulty:Math.floor(state.abilities.reading/10),readingLevel:getReadingLevel()};
+    var data=Games.engines[engine](ctx);
+    readingStoryData=data;
+    var el=document.getElementById('game-stage');
+    el.innerHTML='<div class="reading-story-view"><div class="reading-story-title">'+(data.storyTitle||'')+'</div><div class="reading-story-text">'+(data.storyText||'')+'</div>'+(data.autoSpeak?'<button class="btn btn-primary" onclick="App.speakStory()">🔊 听故事</button>':'')+'<button class="btn btn-primary" onclick="App.startQuizFromStory()">开始答题 →</button></div>';
+    document.getElementById('game-instruction').textContent=data.storyTitle||'阅读';
+    document.getElementById('game-level').textContent='故事';
+    document.getElementById('game-score').textContent='0';
+    document.getElementById('game-lives').innerHTML=Array(3).fill('❤️').join('');
+    var pb=document.getElementById('game-pause-btn');if(pb)pb.style.display='none';
+    show('screen-game');
+    if(data.autoSpeak&&data.storyText){AudioEngine.speak(data.storyText);}
+  }
+  function speakStory(){if(readingStoryData&&readingStoryData.storyText){AudioEngine.speak(readingStoryData.storyText);}}
+  function startQuizFromStory(){
+    AudioEngine.uiClick();
+    if(!readingStoryData||!readingStoryData.tiles)return;
+    show('screen-game');
+    var pb=document.getElementById('game-pause-btn');if(pb)pb.style.display='';
+    GameEngine.beginReadingQuiz(readingStoryData);
+  }return{show:show,goHome:goHome,goBack:goBack,nav:nav,openAbility:openAbility,resetData:resetData,showOnboard:showOnboard,pickAvatar:pickAvatar,pickAge:pickAge,pickNickname:pickNickname,nextOnboard:nextOnboard,finishOnboard:finishOnboard,refreshHome:refreshHome,refreshLearn:refreshLearn,refreshProfile:refreshProfile,renderDailyTasks:renderDailyTasks,state:function(){return state;},addExp:addExp,setVolume:setVolume,toggleMute:toggleMute,showOverlay:showOverlay,confirmYes:confirmYes,confirmNo:confirmNo,startTimeTracking:startTimeTracking,stopTimeTracking:stopTimeTracking,startReadingGame:startReadingGame,speakStory:speakStory,startQuizFromStory:startQuizFromStory};
 })();
 var GameEngine=(function(){
   var currentAbility=null,currentGame=null,gameState=null;

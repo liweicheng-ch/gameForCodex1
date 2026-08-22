@@ -105,7 +105,7 @@
       var shown=pick(animals,count);
       var options=pick(animals,Math.min(count+3,animals.length));
       if(!options.find(function(o){return shown.some(function(s){return s.name===o.name;});}))options[0]=shown[0];
-      return { instruction:'看看出现了什么，然后点对！', tiles:options.map(function(a){return {img:a.img,label:a.label,correct:shown.some(function(s){return s.name===a.name;});}}), correctCount:shown.length, flashCards:shown, flashTime:Math.max(1000,2500-ctx.difficulty*200) };
+      return { instruction:'看看出现了什么，然后点对！', tiles:options.map(function(a){return {img:a.img,label:a.label,correct:shown.some(function(s){return s.name===a.name;})};}), correctCount:shown.length, flashCards:shown, flashTime:Math.max(1000,2500-ctx.difficulty*200) };
     },
     memoryMatch: function(ctx){
       var pairCount=Math.min(2+ctx.difficulty,6);
